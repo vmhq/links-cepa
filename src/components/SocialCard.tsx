@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import type { LinkId, SocialLink } from '../config/site';
+import { isPlaceholderUrl, SITE_CONFIG, type LinkId, type SocialLink } from '../config/site';
 import { InstagramLogo, WhatsAppLogo } from './BrandLogos';
 
 interface SocialCardProps {
@@ -35,6 +35,37 @@ const BRAND_REGISTRY: Record<LinkId, BrandConfig> = {
 
 export function SocialCard({ link }: SocialCardProps) {
   const { Logo, hoverBorder, glow, badgeHover } = BRAND_REGISTRY[link.id];
+  const isComingSoon = isPlaceholderUrl(link.href);
+
+  if (isComingSoon) {
+    return (
+      <div
+        role="group"
+        aria-disabled="true"
+        aria-label={`${link.name} — Próximamente disponible`}
+        className="relative flex aspect-square select-none flex-col items-center justify-between overflow-hidden rounded-3xl border border-dashed border-slate-300/90 bg-white/65 p-4 text-center opacity-80 backdrop-blur-md dark:border-white/15 dark:bg-slate-900/50 sm:rounded-[2rem] sm:p-7"
+      >
+        <div className="relative z-10 flex w-full justify-end">
+          <span className="inline-flex items-center rounded-full border border-slate-200/90 bg-slate-100/90 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-slate-300">
+            Próximamente
+          </span>
+        </div>
+
+        <div className="relative z-10 flex flex-col items-center justify-center">
+          <Logo className="h-14 w-14 rounded-2xl opacity-60 grayscale-[35%] sm:h-20 sm:w-20" />
+        </div>
+
+        <div className="relative z-10 flex w-full min-w-0 flex-col items-center gap-0.5 sm:gap-1">
+          <h2 className="text-base font-semibold tracking-tight text-slate-700 dark:text-slate-200 sm:text-xl">
+            {link.name}
+          </h2>
+          <p className="max-w-full truncate text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm">
+            En preparación
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <a
@@ -51,13 +82,13 @@ export function SocialCard({ link }: SocialCardProps) {
       <div
         aria-hidden="true"
         className={[
-          'pointer-events-none absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity duration-300 motion-reduce:transition-none group-hover:opacity-100',
+          'pointer-events-none absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity duration-300 motion-reduce:transition-none group-hover:opacity-100 print:hidden',
           glow,
         ].join(' ')}
       />
 
       {/* Top row: subtle external link badge */}
-      <div className="relative z-10 flex w-full justify-end">
+      <div className="relative z-10 flex w-full justify-end print:hidden">
         <span
           className={[
             'inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/80 bg-slate-50/90 text-slate-400 transition-all duration-200 motion-reduce:transition-none dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400 sm:h-9 sm:w-9',
@@ -80,6 +111,10 @@ export function SocialCard({ link }: SocialCardProps) {
         </h2>
         <p className="max-w-full truncate text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm">
           {link.subtitle}
+        </p>
+        <p className="hidden max-w-full truncate text-[11px] font-medium text-blue-900 print:block">
+          {SITE_CONFIG.displayUrl}
+          {link.shortPath}
         </p>
       </div>
     </a>

@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 export type ThemeMode = 'light' | 'system' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 
-const STORAGE_KEY = 'cepa-theme';
+const STORAGE_KEY =
+  (typeof window !== 'undefined' && window.__cepaTheme?.storageKey) || 'cepa-theme';
 
 function getStoredTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'system';
@@ -23,12 +24,18 @@ function getSystemTheme(): ResolvedTheme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-export const THEME_COLORS: Record<ResolvedTheme, string> = {
-  light: '#f6f8fb',
-  dark: '#080c15',
-};
+export const THEME_COLORS: Record<ResolvedTheme, string> =
+  (typeof window !== 'undefined' && window.__cepaTheme?.colors) || {
+    light: '#f6f8fb',
+    dark: '#080c15',
+  };
 
 function applyThemeToDocument(resolved: ResolvedTheme) {
+  if (typeof window !== 'undefined' && window.__cepaTheme?.apply) {
+    window.__cepaTheme.apply(resolved);
+    return;
+  }
+
   const root = document.documentElement;
   const isDark = resolved === 'dark';
   root.classList.toggle('dark', isDark);

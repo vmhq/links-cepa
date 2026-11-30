@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CEPA Salesianos Alameda</title>
-    <meta name="description" content="Enlaces oficiales para mantenerte informado." />
+    <meta
+      name="description"
+      content="Canales oficiales del Centro de Padres Salesianos Alameda."
+    />
     <link rel="canonical" href="https://linkscepa.vmhq.cl/" />
 
     <!-- Open Graph (WhatsApp, Telegram, Facebook, iMessage) -->
@@ -12,7 +15,10 @@
     <meta property="og:locale" content="es_CL" />
     <meta property="og:url" content="https://linkscepa.vmhq.cl/" />
     <meta property="og:title" content="CEPA Salesianos Alameda" />
-    <meta property="og:description" content="Enlaces oficiales para mantenerte informado." />
+    <meta
+      property="og:description"
+      content="Canales oficiales del Centro de Padres Salesianos Alameda."
+    />
     <meta property="og:image" content="https://linkscepa.vmhq.cl/og-image.png" />
     <meta property="og:image:secure_url" content="https://linkscepa.vmhq.cl/og-image.png" />
     <meta property="og:image:type" content="image/png" />
@@ -20,21 +26,24 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="CEPA Salesianos Alameda — Enlaces oficiales para mantenerte informado."
+      content="CEPA Salesianos Alameda — Canales oficiales del Centro de Padres Salesianos Alameda."
     />
 
     <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="CEPA Salesianos Alameda" />
-    <meta name="twitter:description" content="Enlaces oficiales para mantenerte informado." />
+    <meta
+      name="twitter:description"
+      content="Canales oficiales del Centro de Padres Salesianos Alameda."
+    />
     <meta name="twitter:image" content="https://linkscepa.vmhq.cl/og-image.png" />
     <meta
       name="twitter:image:alt"
-      content="CEPA Salesianos Alameda — Enlaces oficiales para mantenerte informado."
+      content="CEPA Salesianos Alameda — Canales oficiales del Centro de Padres Salesianos Alameda."
     />
 
     <meta name="theme-color" content="#f6f8fb" />
-    <link rel="icon" type="image/png" href="/insignia.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preload" as="image" href="/insignia.webp" type="image/webp" />
@@ -49,23 +58,7 @@
         "sameAs": ["https://www.instagram.com/cepasalesianosalameda/"]
       }
     </script>
-    <script>
-      (function () {
-        try {
-          var key = 'cepa-theme';
-          var stored = localStorage.getItem(key);
-          var mode = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var isDark = mode === 'dark' || (mode === 'system' && prefersDark);
-          document.documentElement.classList.toggle('dark', isDark);
-          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
-          var themeMeta = document.querySelector('meta[name="theme-color"]');
-          if (themeMeta) {
-            themeMeta.setAttribute('content', isDark ? '#080c15' : '#f6f8fb');
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

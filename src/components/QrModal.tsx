@@ -1,28 +1,103 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, X } from 'lucide-react';
-import { SITE_CONFIG } from '../config/site';
+import { isPlaceholderUrl, SITE_CONFIG, SOCIAL_LINKS } from '../config/site';
+import { copyText } from '../utils/clipboard';
 
 interface QrModalProps {
   open: boolean;
   onClose: () => void;
-  onCopyUrl: () => Promise<boolean>;
 }
 
-export function QrModal({ open, onClose, onCopyUrl }: QrModalProps) {
+interface QrTarget {
+  id: string;
+  label: string;
+  subtitle: string;
+  url: string;
+  displayUrl: string;
+  filename: string;
+}
+
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+export function QrModal({ open, onClose }: QrModalProps) {
   const titleId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const copyTimeoutRef = useRef<number | null>(null);
+
+  const targets = useMemo<QrTarget[]>(() => {
+    const list: QrTarget[] = [
+      {
+        id: 'site',
+        label: 'Sitio',
+        subtitle: SITE_CONFIG.subtitle,
+        url: SITE_CONFIG.url,
+        displayUrl: SITE_CONFIG.displayUrl,
+        filename: 'qr-cepa-salesianos-alameda.png',
+      },
+    ];
+
+    for (const link of SOCIAL_LINKS) {
+      if (isPlaceholderUrl(link.href)) continue;
+      list.push({
+        id: link.id,
+        label: link.name,
+        subtitle:
+          link.id === 'instagram'
+            ? `Instagram oficial · ${link.subtitle}`
+            : 'Canal oficial de WhatsApp',
+        url: link.href,
+        displayUrl: `${SITE_CONFIG.displayUrl}${link.shortPath}`,
+        filename: `qr-cepa-${link.id}.png`,
+      });
+    }
+
+    return list;
+  }, []);
+
+  const [selectedId, setSelectedId] = useState<string>('site');
+  const [qrCache, setQrCache] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
+  const activeTarget = targets.find((target) => target.id === selectedId) ?? targets[0];
+  const qrDataUrl = qrCache[activeTarget.url] ?? null;
+
   useEffect(() => {
-    if (!open) return;
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+        copyTimeoutRef.current = null;
+      }
+      setCopied(false);
+      return;
+    }
+
+    if (qrCache[activeTarget.url]) return;
 
     let cancelled = false;
 
     import('qrcode')
       .then((QRCode) =>
-        QRCode.toDataURL(SITE_CONFIG.url, {
+        QRCode.toDataURL(activeTarget.url, {
           width: 560,
           margin: 2,
           errorCorrectionLevel: 'M',
@@ -33,7 +108,9 @@ export function QrModal({ open, onClose, onCopyUrl }: QrModalProps) {
         }),
       )
       .then((dataUrl) => {
-        if (!cancelled) setQrDataUrl(dataUrl);
+        if (!cancelled) {
+          setQrCache((prev) => ({ ...prev, [activeTarget.url]: dataUrl }));
+        }
       })
       .catch(() => {
         // Ignore generation failure
@@ -42,7 +119,7 @@ export function QrModal({ open, onClose, onCopyUrl }: QrModalProps) {
     return () => {
       cancelled = true;
     };
-  }, [open]);
+  }, [open, activeTarget.url, qrCache]);
 
   useEffect(() => {
     if (!open) return;
@@ -55,7 +132,31 @@ export function QrModal({ open, onClose, onCopyUrl }: QrModalProps) {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         onClose();
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusables.length === 0) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (event.shiftKey) {
+          if (!active || active === first || !dialogRef.current.contains(active)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (!active || active === last || !dialogRef.current.contains(active)) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
@@ -69,11 +170,26 @@ export function QrModal({ open, onClose, onCopyUrl }: QrModalProps) {
 
   if (!open) return null;
 
+  const handleSelectTarget = (id: string) => {
+    setSelectedId(id);
+    if (copyTimeoutRef.current !== null) {
+      window.clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = null;
+    }
+    setCopied(false);
+  };
+
   const handleCopy = async () => {
-    const ok = await onCopyUrl();
+    const ok = await copyText(activeTarget.url);
     if (!ok) return;
+    if (copyTimeoutRef.current !== null) {
+      window.clearTimeout(copyTimeoutRef.current);
+    }
     setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
+    copyTimeoutRef.current = window.setTimeout(() => {
+      setCopied(false);
+      copyTimeoutRef.current = null;
+    }, 2000);
   };
 
   const handleDownloadPng = async () => {
@@ -82,7 +198,7 @@ export function QrModal({ open, onClose, onCopyUrl }: QrModalProps) {
 
     try {
       const width = 900;
-      const height = 1120;
+      const height = 1240;
       const canvas = document.createElement('canvas');
       canvas.width = width;
       canvas.height = height;
@@ -93,36 +209,66 @@ export function QrModal({ open, onClose, onCopyUrl }: QrModalProps) {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle top accent bar
+      // Subtle top institutional accent bar
       const gradient = ctx.createLinearGradient(0, 0, width, 0);
       gradient.addColorStop(0, '#1e3a8a');
       gradient.addColorStop(0.5, '#1d4ed8');
       gradient.addColorStop(1, '#1e3a8a');
       ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, width, 16);
+      ctx.fillRect(0, 0, width, 18);
 
-      // Load QR image
-      const qrImg = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = qrDataUrl;
-      });
+      // Load QR and institutional insignia in parallel
+      const [qrImg, crestImg] = await Promise.all([
+        loadImage(qrDataUrl),
+        loadImage('/insignia.png').catch(() => null),
+      ]);
+
+      // Institutional crest badge
+      let headerTopY = 126;
+      if (crestImg) {
+        const badgeSize = 148;
+        const badgeX = (width - badgeSize) / 2;
+        const badgeY = 64;
+
+        ctx.save();
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(badgeX, badgeY, badgeSize, badgeSize, 32);
+        ctx.fill();
+        ctx.stroke();
+
+        const maxLogoSize = 112;
+        const ratio = crestImg.naturalWidth / crestImg.naturalHeight;
+        const drawH = maxLogoSize;
+        const drawW = drawH * ratio;
+        ctx.drawImage(
+          crestImg,
+          (width - drawW) / 2,
+          badgeY + (badgeSize - drawH) / 2,
+          drawW,
+          drawH,
+        );
+        ctx.restore();
+
+        headerTopY = 274;
+      }
 
       // Header text
       ctx.fillStyle = '#0f172a';
       ctx.textAlign = 'center';
       ctx.font = '700 44px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.fillText(SITE_CONFIG.fullTitle, width / 2, 118);
+      ctx.fillText(SITE_CONFIG.fullTitle, width / 2, headerTopY);
 
       ctx.fillStyle = '#475569';
-      ctx.font = '500 26px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.fillText(SITE_CONFIG.subtitle, width / 2, 162);
+      ctx.font = '500 25px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillText(activeTarget.subtitle, width / 2, headerTopY + 44);
 
       // QR frame
-      const qrSize = 620;
+      const qrSize = 600;
       const qrX = (width - qrSize) / 2;
-      const qrY = 220;
+      const qrY = headerTopY + 98;
 
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 4;
@@ -133,16 +279,17 @@ export function QrModal({ open, onClose, onCopyUrl }: QrModalProps) {
       ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
 
       // Footer instructions + URL
+      const footerUrlY = qrY + qrSize + 102;
       ctx.fillStyle = '#1e3a8a';
       ctx.font = '700 32px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.fillText(SITE_CONFIG.displayUrl, width / 2, 956);
+      ctx.fillText(activeTarget.displayUrl, width / 2, footerUrlY);
 
       ctx.fillStyle = '#64748b';
       ctx.font = '500 24px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-      ctx.fillText('Escanea el código con la cámara de tu celular', width / 2, 1004);
+      ctx.fillText('Escanea el código con la cámara de tu celular', width / 2, footerUrlY + 48);
 
       const link = document.createElement('a');
-      link.download = 'qr-cepa-salesianos-alameda.png';
+      link.download = activeTarget.filename;
       link.href = canvas.toDataURL('image/png');
       link.click();
     } finally {
@@ -165,7 +312,10 @@ export function QrModal({ open, onClose, onCopyUrl }: QrModalProps) {
       />
 
       {/* Modal card */}
-      <div className="relative z-10 w-full max-w-sm rounded-3xl border border-slate-200/90 bg-white p-6 text-center shadow-2xl shadow-slate-950/25 dark:border-white/10 dark:bg-slate-900 dark:shadow-black/60">
+      <div
+        ref={dialogRef}
+        className="relative z-10 w-full max-w-sm rounded-3xl border border-slate-200/90 bg-white p-6 text-center shadow-2xl shadow-slate-950/25 dark:border-white/10 dark:bg-slate-900 dark:shadow-black/60"
+      >
         <button
           ref={closeButtonRef}
           type="button"
@@ -186,12 +336,42 @@ export function QrModal({ open, onClose, onCopyUrl }: QrModalProps) {
           Compártelo en reuniones, salas o grupos de curso
         </p>
 
+        {/* Channel selector (Site / Instagram / WhatsApp) */}
+        {targets.length > 1 && (
+          <div
+            role="tablist"
+            aria-label="Seleccionar enlace para el código QR"
+            className="mt-4 inline-flex w-full rounded-xl border border-slate-200/90 bg-slate-100/80 p-1 dark:border-white/10 dark:bg-white/[0.04]"
+          >
+            {targets.map((target) => {
+              const isSelected = target.id === activeTarget.id;
+              return (
+                <button
+                  key={target.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => handleSelectTarget(target.id)}
+                  className={[
+                    'flex-1 cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-blue-400',
+                    isSelected
+                      ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-800 dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white',
+                  ].join(' ')}
+                >
+                  {target.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* High-contrast white QR container (always white so cameras scan reliably in dark mode) */}
-        <div className="mx-auto mt-5 flex aspect-square w-56 items-center justify-center rounded-2xl border border-slate-200 bg-white p-3 shadow-inner shadow-slate-900/5">
+        <div className="mx-auto mt-4 flex aspect-square w-56 items-center justify-center rounded-2xl border border-slate-200 bg-white p-3 shadow-inner shadow-slate-900/5">
           {qrDataUrl ? (
             <img
               src={qrDataUrl}
-              alt={`Código QR para abrir ${SITE_CONFIG.displayUrl}`}
+              alt={`Código QR para abrir ${activeTarget.displayUrl}`}
               width={200}
               height={200}
               className="h-full w-full rounded-lg object-contain"
@@ -201,11 +381,15 @@ export function QrModal({ open, onClose, onCopyUrl }: QrModalProps) {
           )}
         </div>
 
-        <p className="mt-3 text-sm font-semibold text-blue-900 dark:text-blue-300">
-          {SITE_CONFIG.displayUrl}
+        <p className="mt-3 truncate text-sm font-semibold text-blue-900 dark:text-blue-300">
+          {activeTarget.displayUrl}
         </p>
 
-        <div className="mt-5 grid grid-cols-2 gap-2.5">
+        <span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {copied ? `Enlace de ${activeTarget.label} copiado al portapapeles` : ''}
+        </span>
+
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={handleDownloadPng}

@@ -1,46 +1,36 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, QrCode, Share2 } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
+import { copyText } from '../utils/clipboard';
 import { QrModal } from './QrModal';
 
 const ICON_BUTTON_CLASS =
   'inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200/90 bg-white/85 text-slate-700 shadow-sm shadow-slate-900/5 backdrop-blur-md transition-all duration-200 motion-reduce:transition-none hover:border-slate-300 hover:bg-white hover:text-slate-950 motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f8fb] dark:border-white/10 dark:bg-slate-900/80 dark:text-slate-200 dark:shadow-black/30 dark:hover:border-white/20 dark:hover:bg-slate-900 dark:hover:text-white dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-[#080c15]';
 
-async function copyText(text: string): Promise<boolean> {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // Fallback below
-    }
-  }
-
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
 export function ShareActions() {
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
+  const copyTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleCopyUrl = useCallback(async () => {
     const ok = await copyText(SITE_CONFIG.url);
     if (ok) {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      copyTimeoutRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimeoutRef.current = null;
+      }, 2000);
     }
     return ok;
   }, []);
@@ -70,12 +60,13 @@ export function ShareActions() {
         <span
           role="status"
           aria-live="polite"
+          aria-atomic="true"
           className={[
             'pointer-events-none select-none rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 shadow-sm transition-opacity duration-200 motion-reduce:transition-none dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
             copied ? 'opacity-100' : 'opacity-0',
           ].join(' ')}
         >
-          Enlace copiado
+          {copied ? 'Enlace copiado' : ''}
         </span>
 
         <button
@@ -107,7 +98,7 @@ export function ShareActions() {
         </button>
       </div>
 
-      <QrModal open={qrOpen} onClose={() => setQrOpen(false)} onCopyUrl={handleCopyUrl} />
+      <QrModal open={qrOpen} onClose={() => setQrOpen(false)} />
     </>
   );
 }

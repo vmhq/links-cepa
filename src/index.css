@@ -51,3 +51,38 @@
     radial-gradient(34rem 24rem at 15% 88%, rgba(236, 72, 153, 0.08), transparent 65%),
     radial-gradient(34rem 24rem at 85% 88%, rgba(34, 197, 94, 0.08), transparent 65%);
 }
+
+@media print {
+  html,
+  body,
+  .dark body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    color-scheme: light !important;
+  }
+
+  .page-backdrop,
+  .dark .page-backdrop {
+    background-image: none !important;
+    min-height: auto !important;
+  }
+
+  a,
+  .dark a {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+  }
+
+  h1,
+  h2,
+  p,
+  footer,
+  .dark h1,
+  .dark h2,
+  .dark p,
+  .dark footer {
+    color: #0f172a !important;
+  }
+}
