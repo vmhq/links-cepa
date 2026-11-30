@@ -1,0 +1,81 @@
+import { ArrowUpRight } from 'lucide-react';
+import type { SocialLink } from '../config/site';
+import { InstagramLogo, WhatsAppLogo } from './BrandLogos';
+
+interface SocialCardProps {
+  link: SocialLink;
+}
+
+const ACCENT_STYLES = {
+  instagram: {
+    hoverBorder:
+      'hover:border-pink-400/60 dark:hover:border-pink-400/40 focus-visible:ring-pink-500',
+    glow: 'from-amber-400/18 via-pink-500/16 to-violet-600/18 dark:from-amber-400/16 dark:via-pink-500/18 dark:to-violet-500/20',
+    badgeHover:
+      'group-hover:border-pink-300/80 group-hover:bg-pink-50 group-hover:text-pink-600 dark:group-hover:border-pink-400/30 dark:group-hover:bg-pink-500/15 dark:group-hover:text-pink-300',
+  },
+  whatsapp: {
+    hoverBorder:
+      'hover:border-emerald-400/65 dark:hover:border-emerald-400/40 focus-visible:ring-emerald-500',
+    glow: 'from-emerald-400/18 via-green-500/14 to-teal-500/16 dark:from-emerald-400/16 dark:via-green-500/18 dark:to-teal-500/18',
+    badgeHover:
+      'group-hover:border-emerald-300/80 group-hover:bg-emerald-50 group-hover:text-emerald-700 dark:group-hover:border-emerald-400/30 dark:group-hover:bg-emerald-500/15 dark:group-hover:text-emerald-300',
+  },
+} as const;
+
+export function SocialCard({ link }: SocialCardProps) {
+  const accent = ACCENT_STYLES[link.id];
+  const Logo = link.id === 'instagram' ? InstagramLogo : WhatsAppLogo;
+
+  return (
+    <a
+      href={link.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${link.name} — ${link.subtitle} (se abre en una nueva pestaña)`}
+      className={[
+        'group relative flex aspect-square flex-col items-center justify-between overflow-hidden rounded-3xl border border-slate-200/90 bg-white/90 p-4 text-center shadow-lg shadow-slate-900/[0.04] backdrop-blur-md transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/[0.08] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f8fb] dark:border-white/10 dark:bg-slate-900/75 dark:shadow-black/35 dark:hover:bg-slate-900/90 dark:hover:shadow-black/55 dark:focus-visible:ring-offset-[#080c15] sm:rounded-[2rem] sm:p-7',
+        accent.hoverBorder,
+      ].join(' ')}
+    >
+      {/* Subtle hover ambient wash */}
+      <div
+        aria-hidden="true"
+        className={[
+          'pointer-events-none absolute inset-0 bg-gradient-to-br opacity-0 transition-opacity duration-300 group-hover:opacity-100',
+          accent.glow,
+        ].join(' ')}
+      />
+
+      {/* Top row: subtle external link badge */}
+      <div className="relative z-10 flex w-full justify-end">
+        <span
+          className={[
+            'inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/80 bg-slate-50/90 text-slate-400 transition-all duration-200 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-400 sm:h-9 sm:w-9',
+            accent.badgeHover,
+          ].join(' ')}
+        >
+          <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </span>
+      </div>
+
+      {/* Center: brand logo */}
+      <div className="relative z-10 flex flex-col items-center justify-center">
+        <Logo className="h-14 w-14 rounded-2xl shadow-md shadow-slate-900/10 transition-transform duration-300 ease-out group-hover:scale-105 dark:shadow-black/40 sm:h-20 sm:w-20" />
+      </div>
+
+      {/* Bottom: label + subtitle */}
+      <div className="relative z-10 flex w-full flex-col items-center gap-0.5 sm:gap-1">
+        <h2 className="text-base font-semibold tracking-tight text-slate-900 dark:text-white sm:text-xl">
+          {link.name}
+        </h2>
+        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm">
+          {link.subtitle}
+        </p>
+        <p className="mt-0.5 hidden max-w-[20ch] text-xs leading-relaxed text-slate-500/90 dark:text-slate-400/85 sm:block">
+          {link.description}
+        </p>
+      </div>
+    </a>
+  );
+}
