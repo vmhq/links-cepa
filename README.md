@@ -2,21 +2,25 @@
 
 # Centro de Padres Salesianos Alameda — Enlaces Oficiales
 
-Sitio web estilo Linktree para centralizar el perfil de **Instagram** y el **Canal de WhatsApp** del Centro de Padres Salesianos Alameda (CEPA), listo para desplegar en **Cloudflare Workers**.
+Sitio web estilo Linktree para centralizar el perfil de **Instagram**, el **Canal de WhatsApp** y enlaces institucionales del Centro de Padres Salesianos Alameda (CEPA), listo para desplegar en **Cloudflare Workers**.
 
 ## Stack
 
 - **React 19** + **TypeScript 7**
 - **Vite 8** + **Tailwind CSS 4** (`@tailwindcss/vite`)
-- **Cloudflare Workers Static Assets** (`@cloudflare/vite-plugin` + `wrangler`)
-- **Lucide React** para iconos de interfaz y SVGs vectoriales para los logos de Instagram y WhatsApp
+- **Cloudflare Workers Static Assets** (`@cloudflare/vite-plugin` + `wrangler` + `public/_headers`)
+- **Lucide React** para iconos de interfaz, SVGs vectoriales para marcas y **QRCode** (carga diferida) para compartir y descargar el código QR
 
 ## Configurar los enlaces
 
-Edita directamente [src/config/site.ts](src/config/site.ts) o define las variables de entorno (ver `.env.example`):
+Edita directamente [src/config/site.ts](src/config/site.ts) (`SOCIAL_LINKS` y los enlaces opcionales en `SECONDARY_LINKS`) o define las variables de entorno (ver `.env.example`):
 
 - `VITE_INSTAGRAM_URL`
 - `VITE_WHATSAPP_CHANNEL_URL`
+- `VITE_SITE_URL` (por defecto `https://linkscepa.vmhq.cl/`)
+- `VITE_CF_WEB_ANALYTICS_TOKEN` (opcional, inyecta Cloudflare Web Analytics sin cookies)
+
+> El build emite una advertencia si el canal de WhatsApp sigue usando la URL de ejemplo. Para bloquear el build en CI/despliegue si falta configurar, ejecuta `STRICT_LINKS=true pnpm build`.
 
 ## Comandos
 

@@ -1,6 +1,8 @@
+import { SecondaryLinkList } from './components/SecondaryLinkList';
+import { ShareActions } from './components/ShareActions';
 import { SocialCard } from './components/SocialCard';
 import { ThemeToggle } from './components/ThemeToggle';
-import { SITE_CONFIG, SOCIAL_LINKS } from './config/site';
+import { SECONDARY_LINKS, SITE_CONFIG, SOCIAL_LINKS } from './config/site';
 import { useTheme } from './hooks/useTheme';
 
 export function App() {
@@ -9,8 +11,9 @@ export function App() {
 
   return (
     <div className="page-backdrop relative flex min-h-dvh flex-col">
-      {/* Top navigation / theme switcher */}
-      <header className="mx-auto flex w-full max-w-3xl items-center justify-end px-4 pt-5 sm:px-6 sm:pt-7">
+      {/* Top navigation / share, QR & theme switcher */}
+      <header className="mx-auto flex w-full max-w-3xl items-center justify-end gap-2 px-4 pt-5 sm:px-6 sm:pt-7">
+        <ShareActions />
         <ThemeToggle mode={mode} onChange={setMode} />
       </header>
 
@@ -26,13 +29,18 @@ export function App() {
             />
             <div className="relative rounded-[1.75rem] bg-white/75 p-1.5 shadow-lg shadow-blue-950/10 ring-1 ring-slate-200/90 backdrop-blur-md dark:bg-white/10 dark:shadow-blue-950/60 dark:ring-white/15">
               <div className="flex h-24 w-24 items-center justify-center rounded-[1.35rem] bg-gradient-to-b from-white to-slate-50 p-2.5 shadow-inner shadow-slate-900/5 dark:from-slate-100 dark:to-slate-200/95 sm:h-28 sm:w-28 sm:p-3">
-                <img
-                  src="/insignia.png"
-                  alt="Insignia Salesianos Alameda"
-                  width={317}
-                  height={400}
-                  className="h-full w-auto object-contain drop-shadow-[0_2px_4px_rgba(15,23,42,0.14)]"
-                />
+                <picture className="flex h-full w-full items-center justify-center">
+                  <source srcSet="/insignia.webp" type="image/webp" />
+                  <img
+                    src="/insignia.png"
+                    alt="Insignia Salesianos Alameda"
+                    width={317}
+                    height={400}
+                    fetchPriority="high"
+                    decoding="async"
+                    className="h-full w-auto object-contain drop-shadow-[0_2px_4px_rgba(15,23,42,0.14)]"
+                  />
+                </picture>
               </div>
             </div>
           </div>
@@ -58,10 +66,13 @@ export function App() {
             <SocialCard key={link.id} link={link} />
           ))}
         </section>
+
+        {/* Optional secondary institutional links */}
+        <SecondaryLinkList links={SECONDARY_LINKS} />
       </main>
 
       {/* Minimal footer */}
-      <footer className="mx-auto w-full max-w-xl px-4 pb-6 pt-2 text-center text-xs text-slate-500 dark:text-slate-500">
+      <footer className="mx-auto w-full max-w-xl px-4 pb-6 pt-2 text-center text-xs text-slate-500 dark:text-slate-400">
         © {currentYear} {SITE_CONFIG.footerText}
       </footer>
     </div>

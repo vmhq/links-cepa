@@ -33,9 +33,22 @@
       content="CEPA Salesianos Alameda — Enlaces oficiales para mantenerte informado."
     />
 
-    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#090d16" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f8fb" />
     <link rel="icon" type="image/png" href="/insignia.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" as="image" href="/insignia.webp" type="image/webp" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Centro de Padres Salesianos Alameda",
+        "alternateName": "CEPA Salesianos Alameda",
+        "url": "https://linkscepa.vmhq.cl/",
+        "logo": "https://linkscepa.vmhq.cl/icon-512.png",
+        "sameAs": ["https://www.instagram.com/cepasalesianosalameda/"]
+      }
+    </script>
     <script>
       (function () {
         try {
@@ -46,6 +59,10 @@
           var isDark = mode === 'dark' || (mode === 'system' && prefersDark);
           document.documentElement.classList.toggle('dark', isDark);
           document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            themeMeta.setAttribute('content', isDark ? '#080c15' : '#f6f8fb');
+          }
         } catch (e) {}
       })();
     </script>

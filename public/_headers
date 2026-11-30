@@ -1,0 +1,26 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/insignia.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/insignia.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/apple-touch-icon.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/icon-192.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/icon-512.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/og-image.png
+  Cache-Control: public, max-age=86400
