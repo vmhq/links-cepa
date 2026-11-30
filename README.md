@@ -37,3 +37,13 @@ pnpm preview
 # Desplegar a Cloudflare Workers
 pnpm deploy
 ```
+
+## Despliegue automático (Cloudflare Workers Builds)
+
+Cada `push` a `main` dispara automáticamente el build y despliegue en Cloudflare Workers (`pnpm run build` + `npx wrangler deploy`), y las ramas/PRs generan previews con `npx wrangler preview`.
+
+Variables de build configuradas en Cloudflare (**Workers & Pages → `links-cepa` → Settings → Build → Build variables**):
+
+- `VITE_INSTAGRAM_URL`
+- `VITE_WHATSAPP_CHANNEL_URL`
+- `STRICT_LINKS=true` *(opcional, bloquea el build si falta la URL de WhatsApp)*
