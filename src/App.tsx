@@ -16,13 +16,25 @@ export function App() {
 
       {/* Main Linktree-style centered canvas */}
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-10">
-        {/* Institutional badge & title */}
+        {/* Institutional crest & title */}
         <section className="flex flex-col items-center text-center">
-          <div
-            aria-hidden="true"
-            className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-900 via-blue-950 to-slate-950 text-sm font-bold tracking-[0.14em] text-white shadow-lg shadow-blue-950/20 ring-1 ring-amber-300/35 dark:from-blue-600 dark:via-blue-800 dark:to-slate-900 dark:shadow-blue-950/50 sm:h-[4.5rem] sm:w-[4.5rem] sm:rounded-[1.25rem] sm:text-base"
-          >
-            {SITE_CONFIG.shortName}
+          <div className="relative mb-5">
+            {/* Soft institutional ambient glow behind the crest */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-3 rounded-full bg-blue-600/15 blur-xl dark:bg-blue-400/25"
+            />
+            <div className="relative rounded-[1.75rem] bg-white/75 p-1.5 shadow-lg shadow-blue-950/10 ring-1 ring-slate-200/90 backdrop-blur-md dark:bg-white/10 dark:shadow-blue-950/60 dark:ring-white/15">
+              <div className="flex h-24 w-24 items-center justify-center rounded-[1.35rem] bg-gradient-to-b from-white to-slate-50 p-2.5 shadow-inner shadow-slate-900/5 dark:from-slate-100 dark:to-slate-200/95 sm:h-28 sm:w-28 sm:p-3">
+                <img
+                  src="/insignia.png"
+                  alt="Insignia Salesianos Alameda"
+                  width={317}
+                  height={400}
+                  className="h-full w-auto object-contain drop-shadow-[0_2px_4px_rgba(15,23,42,0.14)]"
+                />
+              </div>
+            </div>
           </div>
 
           <h1 className="text-balance text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
