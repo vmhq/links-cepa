@@ -10,7 +10,7 @@ export function App() {
   return (
     <div className="page-backdrop relative flex min-h-dvh flex-col">
       {/* Top navigation / theme switcher */}
-      <header className="mx-auto flex w-full max-w-3xl items-center justify-center px-4 pt-5 sm:justify-end sm:px-6 sm:pt-7">
+      <header className="mx-auto flex w-full max-w-3xl items-center justify-end px-4 pt-5 sm:px-6 sm:pt-7">
         <ThemeToggle mode={mode} onChange={setMode} />
       </header>
 

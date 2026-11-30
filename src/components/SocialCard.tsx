@@ -72,9 +72,6 @@ export function SocialCard({ link }: SocialCardProps) {
         <p className="text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm">
           {link.subtitle}
         </p>
-        <p className="mt-0.5 hidden max-w-[20ch] text-xs leading-relaxed text-slate-500/90 dark:text-slate-400/85 sm:block">
-          {link.description}
-        </p>
       </div>
     </a>
   );

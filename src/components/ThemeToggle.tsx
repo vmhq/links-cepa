@@ -6,68 +6,48 @@ interface ThemeToggleProps {
   onChange: (mode: ThemeMode) => void;
 }
 
-const OPTIONS: readonly {
-  value: ThemeMode;
-  label: string;
-  shortLabel: string;
-  ariaLabel: string;
-  Icon: typeof Sun;
-}[] = [
+const MODE_META: Record<
+  ThemeMode,
   {
-    value: 'light',
+    label: string;
+    next: ThemeMode;
+    nextLabel: string;
+    Icon: typeof Sun;
+  }
+> = {
+  light: {
     label: 'Día',
-    shortLabel: 'Día',
-    ariaLabel: 'Activar modo día',
+    next: 'dark',
+    nextLabel: 'noche',
     Icon: Sun,
   },
-  {
-    value: 'system',
-    label: 'Automático',
-    shortLabel: 'Auto',
-    ariaLabel: 'Usar tema automático según el sistema',
-    Icon: Monitor,
-  },
-  {
-    value: 'dark',
-    label: 'Oscuro',
-    shortLabel: 'Oscuro',
-    ariaLabel: 'Activar modo oscuro',
+  dark: {
+    label: 'Noche',
+    next: 'system',
+    nextLabel: 'automático',
     Icon: Moon,
   },
-];
+  system: {
+    label: 'Automático',
+    next: 'light',
+    nextLabel: 'día',
+    Icon: Monitor,
+  },
+};
 
 export function ThemeToggle({ mode, onChange }: ThemeToggleProps) {
-  return (
-    <div
-      role="radiogroup"
-      aria-label="Selector de apariencia"
-      className="inline-flex items-center gap-0.5 rounded-full border border-slate-200/90 bg-white/85 p-1 shadow-sm shadow-slate-900/5 backdrop-blur-md transition-colors dark:border-white/10 dark:bg-slate-900/80 dark:shadow-black/30"
-    >
-      {OPTIONS.map(({ value, label, shortLabel, ariaLabel, Icon }) => {
-        const isActive = mode === value;
+  const { label, next, nextLabel, Icon } = MODE_META[mode];
+  const description = `Tema: ${label}. Cambiar a modo ${nextLabel}`;
 
-        return (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={isActive}
-            aria-label={ariaLabel}
-            title={ariaLabel}
-            onClick={() => onChange(value)}
-            className={[
-              'inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-slate-950 sm:px-3.5 sm:text-sm',
-              isActive
-                ? 'bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-950'
-                : 'text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white',
-            ].join(' ')}
-          >
-            <Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" strokeWidth={2} />
-            <span className="sm:hidden">{shortLabel}</span>
-            <span className="hidden sm:inline">{label}</span>
-          </button>
-        );
-      })}
-    </div>
+  return (
+    <button
+      type="button"
+      aria-label={description}
+      title={description}
+      onClick={() => onChange(next)}
+      className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200/90 bg-white/85 text-slate-700 shadow-sm shadow-slate-900/5 backdrop-blur-md transition-all duration-200 hover:border-slate-300 hover:bg-white hover:text-slate-950 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f8fb] dark:border-white/10 dark:bg-slate-900/80 dark:text-slate-200 dark:shadow-black/30 dark:hover:border-white/20 dark:hover:bg-slate-900 dark:hover:text-white dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-[#080c15]"
+    >
+      <Icon className="h-[18px] w-[18px]" strokeWidth={2} aria-hidden="true" />
+    </button>
   );
 }
